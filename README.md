@@ -43,7 +43,7 @@ Quanto cresceu, de verdade, o dinheiro deixado na poupança ou numa aplicação 
    - `04_meses_poupanca_perdeu.sql`: lista desses meses na poupança
    - `05_mensal.sql`: a série mês a mês, base do gráfico de evolução
 4. **Acumulado mês a mês em pandas:** a curva de R$ 1.000 usa `cumprod()` do pandas, que faz o produto corrido de forma direta. O script confere se o valor final do pandas bate com o do SQL e para se não bater (`resultados/06_evolucao_1000.csv`).
-5. **Gráficos** em [`graficos/`](graficos/) e **painel** de uma página em [`painel.html`](painel.html), com tabela ano a ano. Abre direto no navegador e funciona no celular.
+5. **Gráficos** em [`graficos/`](graficos/) e **painel** de uma página em [`painel.html`](painel.html), gerado a partir de [`modelo_painel.html`](modelo_painel.html). O painel traz um simulador (valor, mês de início e de fim, visão nominal ou real) que refaz no navegador as contas do `02_periodo_total.sql` com as taxas mensais de `05_mensal.sql`; com R$ 1.000 no período todo, ele mostra os mesmos números das conclusões abaixo. Tem ainda gráficos interativos ano a ano e mês a mês e a tabela ordenável. Sem JavaScript, mostra os gráficos em PNG e os números.
 
 ### Cuidados nas contas
 

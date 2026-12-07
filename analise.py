@@ -17,11 +17,11 @@ Análise de dados históricos. Não é recomendação de investimento.
 import html
 import json
 import math
+import re
 import sqlite3
 import urllib.request
 from datetime import date
 from pathlib import Path
-from string import Template
 
 import matplotlib
 
@@ -47,10 +47,11 @@ BAIXAR_DESDE = "01/01/2012"
 ANOS = 10
 IR_LONGO_PRAZO = 0.15  # alíquota de IR para aplicações de renda fixa com mais de 2 anos
 
-# paleta da skill de gráficos: azul e laranja (posições 1 e 2), inflação em cinza
-AZUL = "#257de0"
-LARANJA = "#f47230"
-CINZA = "#6b7480"
+# mesmas cores do painel (identidade do portfólio): CDI em cobalto, poupança em
+# terracota, inflação em cinza tracejado. Par validado para daltonismo e contraste.
+AZUL = "#2B45D8"
+LARANJA = "#C4561B"
+CINZA = "#5E6675"
 GRADE = "#e6e9ed"
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
@@ -369,127 +370,114 @@ def calcular_numeros(r, ultimo_ano_completo):
 
 
 # ---------- 4. painel ----------
+# O painel sai do modelo_painel.html: o script troca cada {{chave}} por um texto
+# (já escapado) e embute os dados em JSON para os gráficos e o simulador, que
+# rodam no navegador com as mesmas fórmulas das consultas SQL.
 
-PAINEL = Template("""<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rendimento real da poupança e do CDI | $inicio a $fim</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f3f5f8; color: #1d2733;
-         font-family: "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
-  .pagina { max-width: 1200px; margin: 0 auto; padding: 36px 40px 28px; background: #fff; }
-  header { border-bottom: 3px solid #257de0; padding-bottom: 16px; margin-bottom: 22px; }
-  .rotulo { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5b6b7c; }
-  h1 { margin: 6px 0; font-size: 28px; line-height: 1.2; }
-  .sub { margin: 0; color: #4a5a6a; font-size: 16px; }
-  .aviso { background: #fff7e8; border: 1px solid #f0d9a8; border-radius: 6px;
-           padding: 10px 14px; font-size: 14px; margin-bottom: 22px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-  .kpi { background: #f6f8fb; border-left: 4px solid #257de0; padding: 14px 16px; border-radius: 4px; }
-  .kpi.poup { border-left-color: #f47230; }
-  .kpi.inf { border-left-color: #6b7480; }
-  .kpi .valor { font-size: 25px; font-weight: 700; }
-  .kpi .nome { font-size: 13px; color: #5b6b7c; margin-top: 4px; }
-  .achados { background: #fbfcfd; border: 1px solid #e3e7ec; border-radius: 6px;
-             padding: 12px 22px; margin-bottom: 24px; }
-  .achados h2, h2 { font-size: 17px; margin: 6px 0 8px; }
-  .achados li { margin: 6px 0; font-size: 15px; }
-  .graficos img { width: 100%; height: auto; border: 1px solid #edf0f3; border-radius: 6px;
-                  margin-bottom: 18px; display: block; }
-  .tabela { overflow-x: auto; margin-bottom: 8px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid #e3e7ec; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; }
-  th { background: #f6f8fb; font-weight: 600; }
-  td.neg { color: #b23a3a; font-weight: 600; }
-  .nota { font-size: 13px; color: #5b6b7c; }
-  footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #e3e7ec;
-           font-size: 12.5px; color: #5b6b7c; display: flex; flex-wrap: wrap;
-           gap: 8px; justify-content: space-between; }
-  @media (max-width: 760px) {
-    .pagina { padding: 22px 16px; }
-    h1 { font-size: 22px; }
-    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi .valor { font-size: 20px; }
-  }
-</style>
-</head>
-<body>
-<div class="pagina">
-  <header>
-    <div class="rotulo">Projeto de análise de dados</div>
-    <h1>Quanto a poupança e o CDI renderam de verdade, descontada a inflação</h1>
-    <p class="sub">$inicio a $fim ($meses meses), com dados oficiais do Banco Central (séries SGS 196, 4391 e 433)</p>
-  </header>
-
-  <div class="aviso"><strong>Aviso:</strong> análise de dados históricos, não é recomendação de investimento.
-  O CDI aparece bruto (sem imposto de renda e sem taxas); a poupança é isenta de IR para pessoa física.</div>
-
-  <section class="kpis">
-    <div class="kpi inf"><div class="valor">$ipca_total</div><div class="nome">Inflação (IPCA) no período</div></div>
-    <div class="kpi poup"><div class="valor">$poup_real</div><div class="nome">Ganho real da poupança no período</div></div>
-    <div class="kpi"><div class="valor">$cdi_real</div><div class="nome">Ganho real do CDI bruto no período</div></div>
-    <div class="kpi poup"><div class="valor">$n_anos_poup_perdeu de $anos_completos</div><div class="nome">Anos em que a poupança perdeu da inflação</div></div>
-  </section>
-
-  <section class="achados">
-    <h2>O que os dados mostram</h2>
-    <ul>
-$achados
-    </ul>
-  </section>
-
-  <section class="graficos">
-    <img src="graficos/evolucao_1000.png" alt="Evolução de R$$ 1.000 na poupança, no CDI e corrigidos só pela inflação">
-    <img src="graficos/rendimento_real_anual.png" alt="Rendimento real por ano da poupança e do CDI">
-    <img src="graficos/meses_poupanca_perdeu.png" alt="Meses por ano em que a poupança perdeu para a inflação">
-  </section>
-
-  <h2>Tabela ano a ano (em %)</h2>
-  <div class="tabela">
-  <table>
-    <thead><tr><th>Ano</th><th>Meses</th><th>IPCA</th><th>Poupança nominal</th><th>Poupança real</th>
-    <th>CDI nominal</th><th>CDI real</th><th>Meses em que a poupança perdeu</th></tr></thead>
-    <tbody>
-$linhas
-    </tbody>
-  </table>
-  </div>
-  <p class="nota">Real = (1 + nominal) / (1 + IPCA) - 1. Valores negativos em vermelho. IPCA anual calculado a partir das taxas mensais com 2 casas; pode diferir 0,01 ponto do número oficial do IBGE.</p>
-
-  <footer>
-    <span>Fonte: Banco Central do Brasil, SGS (api.bcb.gov.br). IPCA calculado pelo IBGE.</span>
-    <span>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</span>
-  </footer>
-</div>
-</body>
-</html>
-""")
+REPO = "https://github.com/CarvalhoO3/rendimento-real-poupanca-cdi"
 
 
-def gerar_painel(t, conclusoes, anual, por_ano):
-    valores = {chave: html.escape(str(valor)) for chave, valor in t.items()}
-    valores["achados"] = "\n".join(f"      <li>{html.escape(c)}</li>" for c in conclusoes)
+def linha_resultado(nome, cor, valor, detalhe, largura, empate_pos, classe="", tracejada=False):
+    chave = ('<span class="chave tracejada" aria-hidden="true"></span>' if tracejada
+             else f'<span class="chave" style="color: {cor}" aria-hidden="true"></span>')
+    barra = ("" if classe else
+             f' background: {"repeating-linear-gradient(90deg, " + cor + " 0 6px, transparent 6px 9px)" if tracejada else cor};')
+    return (f'            <li class="resultado{" " + classe if classe else ""}">'
+            f'<div class="resultado-cabeca"><span class="resultado-nome">{chave}{html.escape(nome)}</span>'
+            f'<span class="resultado-valor">{html.escape(valor)}</span></div>'
+            f'<p class="resultado-detalhe">{detalhe}</p>'
+            f'<div class="regua" aria-hidden="true"><div class="regua-barra" style="width: {largura:.4f}%;{barra}"></div>'
+            f'<div class="regua-empate" style="left: {empate_pos:.4f}%"></div></div></li>')
+
+
+def gerar_painel(t, r):
+    anual = r["01_rendimento_anual"]
+    por_ano = r["03_poupanca_x_inflacao_por_ano"]
+    total = r["02_periodo_total"].set_index("aplicacao")
+    poup, cdi = total.loc["Poupança"], total.loc["CDI (bruto)"]
+    empate = poup["valor_para_empatar"]
+
+    # resultado padrão do simulador (R$ 1.000 no período todo), igual ao que o JS calcula
+    liquido = 1000 + (cdi["valor_final"] - 1000) * (1 - IR_LONGO_PRAZO)
+    maximo = max(poup["valor_final"], cdi["valor_final"], liquido, empate)
+    pos = 100 * empate / maximo
+
+    def detalhe(ganho, real_pct, extra):
+        classe = "" if ganho >= 0 else "perde"
+        texto = (f"{'Ganho' if ganho >= 0 else 'Perda'} real de {pct(abs(real_pct))} "
+                 f"({reais(abs(ganho))} em reais de {t['fim']})")
+        return f'<span class="{classe}">{html.escape(texto)}</span> · {html.escape(extra)}'
+
+    resultados = [
+        linha_resultado("Poupança", "#C4561B", t["poup_final"],
+                        detalhe(poup["ganho_real_reais_hoje"], poup["rendimento_real_pct"],
+                                f"{pct(poup['rendimento_real_ao_ano_pct'], 2)} ao ano"),
+                        100 * poup["valor_final"] / maximo, pos),
+        linha_resultado("CDI bruto", "#2B45D8", t["cdi_final"],
+                        detalhe(cdi["ganho_real_reais_hoje"], cdi["rendimento_real_pct"],
+                                f"{pct(cdi['rendimento_real_ao_ano_pct'], 2)} ao ano"),
+                        100 * cdi["valor_final"] / maximo, pos),
+        linha_resultado("CDI com IR de 15%", "#2B45D8", t["cdi_liquido"],
+                        detalhe(liquido - empate, 100 * (liquido / empate - 1), "imposto no resgate"),
+                        100 * liquido / maximo, pos, classe="ir"),
+        linha_resultado("Só repor a inflação", "#5E6675", t["empatar"],
+                        html.escape(f"Inflação de {t['ipca_total']} no período. É a linha de empate."),
+                        100 * empate / maximo, pos, tracejada=True),
+    ]
+
+    perdidos = por_ano.set_index("ano")
     linhas = []
-    perdidos = dict(zip(por_ano["ano"], por_ano["meses_poupanca_perdeu"]))
     for _, a in anual.iterrows():
-        celulas = [a["ano"], str(a["meses"])]
-        for coluna in ["ipca_pct", "poupanca_nominal_pct", "poupanca_real_pct",
-                       "cdi_nominal_pct", "cdi_real_pct"]:
-            celulas.append((br(a[coluna], 2), a[coluna] < 0))
-        celulas.append(str(perdidos[a["ano"]]))
-        tds = []
-        for c in celulas:
-            if isinstance(c, tuple):
-                tds.append(f'<td class="neg">{c[0]}</td>' if c[1] else f"<td>{c[0]}</td>")
-            else:
-                tds.append(f"<td>{html.escape(c)}</td>")
-        linhas.append("      <tr>" + "".join(tds) + "</tr>")
-    valores["linhas"] = "\n".join(linhas)
-    (PASTA / "painel.html").write_text(PAINEL.substitute(valores), encoding="utf-8")
+        parcial = a["meses"] < 12
+        rotulo = f"{a['ano']}*" if parcial else a["ano"]
+        tds = [f'<th scope="row" data-v="{a["ano"]}">{html.escape(rotulo)}</th>']
+        for coluna in ["ipca_pct", "poupanca_nominal_pct", "poupanca_real_pct", "cdi_nominal_pct", "cdi_real_pct"]:
+            v = a[coluna]
+            classe = ' class="neg"' if v < 0 else ""
+            tds.append(f'<td{classe} data-v="{v}">{br(v, 2)}</td>')
+        n = int(perdidos.loc[a["ano"], "meses_poupanca_perdeu"])
+        tds.append(f'<td data-v="{n}">{n} de {a["meses"]}</td>')
+        classe_tr = ' class="parcial"' if parcial else ""
+        linhas.append(f"          <tr{classe_tr}>" + "".join(tds) + "</tr>")
+
+    dados = {
+        "mensal": r["05_mensal"][["mes", "poupanca_pct", "cdi_pct", "ipca_pct"]].values.tolist(),
+        "anual": anual.merge(por_ano, on=["ano", "meses"]).assign(ano=lambda d: d["ano"].astype(int))
+                      .to_dict(orient="records"),
+        "ir": IR_LONGO_PRAZO,
+        "padrao": {"valor": 1000},
+        "texto": t,
+    }
+    dados_json = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
+
+    nota_parcial = (f"* {t['parcial_ano']}: só os {t['parcial_meses']} meses fechados. "
+                    if t["parcial_ano"] else "")
+    periodo_txt = ("os 10 últimos anos completos e os meses de "
+                   f"{t['parcial_ano']} já fechados nas três séries" if t["parcial_ano"]
+                   else "os 10 últimos anos completos")
+    valores = {chave: html.escape(str(v)) for chave, v in t.items()}
+    valores.update({
+        "repo": REPO,
+        "padrao_valor": "R$ 1.000",
+        "parcial_ou_ultimo": html.escape(str(anual["ano"].iloc[-1])),
+        "periodo_txt": html.escape(periodo_txt),
+        "nota_parcial": html.escape(nota_parcial),
+        "nota_ir": html.escape(
+            "A poupança é isenta de IR para pessoa física. A linha \"CDI com IR de 15%\" é só uma "
+            "ilustração: 15% é a alíquota para aplicações com mais de 2 anos. A linha tracejada na "
+            "régua marca o empate com a inflação."),
+        "resultados": "\n".join(resultados),
+        "linhas": "\n".join(linhas),
+        "dados": dados_json,
+    })
+    modelo = (PASTA / "modelo_painel.html").read_text(encoding="utf-8")
+
+    def trocar(m):
+        if m.group(1) not in valores:
+            raise SystemExit(f"modelo_painel.html usa {{{{{m.group(1)}}}}}, que o script não preenche")
+        return valores[m.group(1)]
+
+    (PASTA / "painel.html").write_text(re.sub(r"\{\{(\w+)\}\}", trocar, modelo), encoding="utf-8")
 
 
 def main():
@@ -510,7 +498,7 @@ def main():
     (RESULTADOS / "conclusoes.md").write_text(
         "\n".join(f"{i}. {c}" for i, c in enumerate(conclusoes, start=1)) + "\n",
         encoding="utf-8")
-    gerar_painel(t, conclusoes, r["01_rendimento_anual"], r["03_poupanca_x_inflacao_por_ano"])
+    gerar_painel(t, r)
 
     print("\nConclusões")
     for i, c in enumerate(conclusoes, start=1):
