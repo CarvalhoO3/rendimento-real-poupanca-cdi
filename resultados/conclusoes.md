@@ -1,0 +1,6 @@
+1. Período todo (jan/2016 a out/2026, 130 meses): a inflação (IPCA) somou 71,5%. A poupança rendeu 91,2% no nominal e 11,5% de ganho real (1,01% ao ano). O CDI bruto rendeu 172,7% no nominal e 59,0% de ganho real (4,37% ao ano).
+2. R$ 1.000 aplicados em jan/2016: na poupança viraram R$ 1.911,80; no CDI bruto, R$ 2.726,78. Só para comprar o mesmo que em jan/2016 seria preciso ter R$ 1.715,17. O ganho real, em reais de out/2026, foi de R$ 196,63 na poupança e R$ 1.011,61 no CDI.
+3. Anos completos (2016 a 2025): a poupança perdeu para a inflação em 3 deles (2019, 2020, 2021). O pior foi 2021: rendeu 2,99% com IPCA de 10,06%, perda real de 6,43%. O CDI bruto perdeu em 2 (2020, 2021).
+4. Mês a mês: a poupança rendeu menos que a inflação do mês em 44 dos 130 meses (33,8%). O CDI bruto rendeu mais que a poupança em 10 dos 10 anos completos; o melhor ano do CDI foi 2025, com ganho real de 9,66%.
+5. Imposto: a poupança é isenta de IR para pessoa física; o CDI aqui é bruto. Como ilustração, com IR de 15% sobre o ganho no resgate (alíquota para mais de 2 anos), os R$ 1.000 no CDI viram R$ 2.467,76, ganho real de 43,9% no período, acima da poupança (11,5%). Taxas de banco ou corretora não foram consideradas.
+6. 2026 até agora (10 meses fechados): ganho real de 2,65% na poupança e 7,29% no CDI bruto.

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendimento real da poupança e do CDI | jan/2016 a out/2026</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f8; color: #1d2733;
+         font-family: "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
+  .pagina { max-width: 1200px; margin: 0 auto; padding: 36px 40px 28px; background: #fff; }
+  header { border-bottom: 3px solid #257de0; padding-bottom: 16px; margin-bottom: 22px; }
+  .rotulo { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5b6b7c; }
+  h1 { margin: 6px 0; font-size: 28px; line-height: 1.2; }
+  .sub { margin: 0; color: #4a5a6a; font-size: 16px; }
+  .aviso { background: #fff7e8; border: 1px solid #f0d9a8; border-radius: 6px;
+           padding: 10px 14px; font-size: 14px; margin-bottom: 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: #f6f8fb; border-left: 4px solid #257de0; padding: 14px 16px; border-radius: 4px; }
+  .kpi.poup { border-left-color: #f47230; }
+  .kpi.inf { border-left-color: #6b7480; }
+  .kpi .valor { font-size: 25px; font-weight: 700; }
+  .kpi .nome { font-size: 13px; color: #5b6b7c; margin-top: 4px; }
+  .achados { background: #fbfcfd; border: 1px solid #e3e7ec; border-radius: 6px;
+             padding: 12px 22px; margin-bottom: 24px; }
+  .achados h2, h2 { font-size: 17px; margin: 6px 0 8px; }
+  .achados li { margin: 6px 0; font-size: 15px; }
+  .graficos img { width: 100%; height: auto; border: 1px solid #edf0f3; border-radius: 6px;
+                  margin-bottom: 18px; display: block; }
+  .tabela { overflow-x: auto; margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid #e3e7ec; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f6f8fb; font-weight: 600; }
+  td.neg { color: #b23a3a; font-weight: 600; }
+  .nota { font-size: 13px; color: #5b6b7c; }
+  footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #e3e7ec;
+           font-size: 12.5px; color: #5b6b7c; display: flex; flex-wrap: wrap;
+           gap: 8px; justify-content: space-between; }
+  @media (max-width: 760px) {
+    .pagina { padding: 22px 16px; }
+    h1 { font-size: 22px; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi .valor { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <div class="rotulo">Projeto de análise de dados</div>
+    <h1>Quanto a poupança e o CDI renderam de verdade, descontada a inflação</h1>
+    <p class="sub">jan/2016 a out/2026 (130 meses), com dados oficiais do Banco Central (séries SGS 196, 4391 e 433)</p>
+  </header>
+
+  <div class="aviso"><strong>Aviso:</strong> análise de dados históricos, não é recomendação de investimento.
+  O CDI aparece bruto (sem imposto de renda e sem taxas); a poupança é isenta de IR para pessoa física.</div>
+
+  <section class="kpis">
+    <div class="kpi inf"><div class="valor">71,5%</div><div class="nome">Inflação (IPCA) no período</div></div>
+    <div class="kpi poup"><div class="valor">11,5%</div><div class="nome">Ganho real da poupança no período</div></div>
+    <div class="kpi"><div class="valor">59,0%</div><div class="nome">Ganho real do CDI bruto no período</div></div>
+    <div class="kpi poup"><div class="valor">3 de 10</div><div class="nome">Anos em que a poupança perdeu da inflação</div></div>
+  </section>
+
+  <section class="achados">
+    <h2>O que os dados mostram</h2>
+    <ul>
+      <li>Período todo (jan/2016 a out/2026, 130 meses): a inflação (IPCA) somou 71,5%. A poupança rendeu 91,2% no nominal e 11,5% de ganho real (1,01% ao ano). O CDI bruto rendeu 172,7% no nominal e 59,0% de ganho real (4,37% ao ano).</li>
+      <li>R$ 1.000 aplicados em jan/2016: na poupança viraram R$ 1.911,80; no CDI bruto, R$ 2.726,78. Só para comprar o mesmo que em jan/2016 seria preciso ter R$ 1.715,17. O ganho real, em reais de out/2026, foi de R$ 196,63 na poupança e R$ 1.011,61 no CDI.</li>
+      <li>Anos completos (2016 a 2025): a poupança perdeu para a inflação em 3 deles (2019, 2020, 2021). O pior foi 2021: rendeu 2,99% com IPCA de 10,06%, perda real de 6,43%. O CDI bruto perdeu em 2 (2020, 2021).</li>
+      <li>Mês a mês: a poupança rendeu menos que a inflação do mês em 44 dos 130 meses (33,8%). O CDI bruto rendeu mais que a poupança em 10 dos 10 anos completos; o melhor ano do CDI foi 2025, com ganho real de 9,66%.</li>
+      <li>Imposto: a poupança é isenta de IR para pessoa física; o CDI aqui é bruto. Como ilustração, com IR de 15% sobre o ganho no resgate (alíquota para mais de 2 anos), os R$ 1.000 no CDI viram R$ 2.467,76, ganho real de 43,9% no período, acima da poupança (11,5%). Taxas de banco ou corretora não foram consideradas.</li>
+      <li>2026 até agora (10 meses fechados): ganho real de 2,65% na poupança e 7,29% no CDI bruto.</li>
+    </ul>
+  </section>
+
+  <section class="graficos">
+    <img src="graficos/evolucao_1000.png" alt="Evolução de R$ 1.000 na poupança, no CDI e corrigidos só pela inflação">
+    <img src="graficos/rendimento_real_anual.png" alt="Rendimento real por ano da poupança e do CDI">
+    <img src="graficos/meses_poupanca_perdeu.png" alt="Meses por ano em que a poupança perdeu para a inflação">
+  </section>
+
+  <h2>Tabela ano a ano (em %)</h2>
+  <div class="tabela">
+  <table>
+    <thead><tr><th>Ano</th><th>Meses</th><th>IPCA</th><th>Poupança nominal</th><th>Poupança real</th>
+    <th>CDI nominal</th><th>CDI real</th><th>Meses em que a poupança perdeu</th></tr></thead>
+    <tbody>
+      <tr><td>2016</td><td>12</td><td>6,29</td><td>8,30</td><td>1,90</td><td>13,99</td><td>7,25</td><td>3</td></tr>
+      <tr><td>2017</td><td>12</td><td>2,95</td><td>6,61</td><td>3,56</td><td>9,93</td><td>6,79</td><td>1</td></tr>
+      <tr><td>2018</td><td>12</td><td>3,75</td><td>4,62</td><td>0,85</td><td>6,41</td><td>2,57</td><td>4</td></tr>
+      <tr><td>2019</td><td>12</td><td>4,31</td><td>4,26</td><td class="neg">-0,05</td><td>5,95</td><td>1,57</td><td>5</td></tr>
+      <tr><td>2020</td><td>12</td><td>4,52</td><td>2,11</td><td class="neg">-2,30</td><td>2,75</td><td class="neg">-1,69</td><td>7</td></tr>
+      <tr><td>2021</td><td>12</td><td>10,06</td><td>2,99</td><td class="neg">-6,43</td><td>4,44</td><td class="neg">-5,11</td><td>12</td></tr>
+      <tr><td>2022</td><td>12</td><td>5,78</td><td>7,90</td><td>2,00</td><td>12,38</td><td>6,23</td><td>4</td></tr>
+      <tr><td>2023</td><td>12</td><td>4,62</td><td>8,04</td><td>3,26</td><td>13,03</td><td>8,04</td><td>2</td></tr>
+      <tr><td>2024</td><td>12</td><td>4,83</td><td>7,03</td><td>2,10</td><td>10,89</td><td>5,78</td><td>1</td></tr>
+      <tr><td>2025</td><td>12</td><td>4,26</td><td>8,26</td><td>3,84</td><td>14,33</td><td>9,66</td><td>1</td></tr>
+      <tr><td>2026</td><td>10</td><td>4,10</td><td>6,86</td><td>2,65</td><td>11,68</td><td>7,29</td><td>4</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Real = (1 + nominal) / (1 + IPCA) - 1. Valores negativos em vermelho. IPCA anual calculado a partir das taxas mensais com 2 casas; pode diferir 0,01 ponto do número oficial do IBGE.</p>
+
+  <footer>
+    <span>Fonte: Banco Central do Brasil, SGS (api.bcb.gov.br). IPCA calculado pelo IBGE.</span>
+    <span>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</span>
+  </footer>
+</div>
+</body>
+</html>

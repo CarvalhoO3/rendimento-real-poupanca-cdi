@@ -1,0 +1,6 @@
+# séries baixadas da API do BC (o script baixa de novo)
+dados/
+__pycache__/
+.venv/
+.playwright-mcp/
+linkedin.txt
